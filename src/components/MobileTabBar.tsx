@@ -1,4 +1,4 @@
-import { BookOpen, Camera, ClipboardList, Home } from 'lucide-react';
+import { Activity, BookOpen, Camera, ClipboardList, Home, Info } from 'lucide-react';
 import type { ScreenId } from '../types/report.ts';
 import type { Translations } from '../lib/i18n.ts';
 
@@ -13,7 +13,12 @@ export function MobileTabBar({
   t,
   onNavigate,
 }: MobileTabBarProps) {
-  const resolvedActive = activeScreen === 'result' ? 'report' : activeScreen;
+  const resolvedActive =
+    activeScreen === 'result'
+      ? 'report'
+      : activeScreen === 'zone-detail'
+      ? 'priority'
+      : activeScreen;
 
   const tabs: Array<{
     id: ScreenId;
@@ -21,9 +26,11 @@ export function MobileTabBar({
     Icon: typeof Home;
   }> = [
     { id: 'home', label: t.nav.home, Icon: Home },
+    { id: 'priority', label: t.nav.priority, Icon: Activity },
     { id: 'report', label: t.nav.report, Icon: Camera },
     { id: 'reports', label: t.nav.reports, Icon: ClipboardList },
     { id: 'tips', label: t.nav.tips, Icon: BookOpen },
+    { id: 'about', label: t.nav.about, Icon: Info },
   ];
 
   return (
@@ -31,7 +38,7 @@ export function MobileTabBar({
       aria-label="Mobile navigation"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-teal-950/10"
     >
-      <div className="grid h-full grid-cols-4 items-center">
+      <div className="grid h-full grid-cols-6 items-center">
         {tabs.map(({ id, label, Icon }) => {
           const isActive = resolvedActive === id;
           return (

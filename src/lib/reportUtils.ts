@@ -3,9 +3,38 @@ import type {
   Language,
   MangroveReport,
   ReportLocation,
+  ReportStatus,
+  VerificationStatus,
 } from '../types/report.ts';
 
-export const REPORTS_STORAGE_KEY = 'mangrove_watch_reports_v1';
+export function resolveVerificationStatus(
+  report: Pick<MangroveReport, 'verificationStatus'>
+): VerificationStatus {
+  if (
+    report.verificationStatus === 'verified' ||
+    report.verificationStatus === 'false_alarm' ||
+    report.verificationStatus === 'unverified'
+  ) {
+    return report.verificationStatus;
+  }
+  return 'unverified';
+}
+
+export function resolveReportStatus(
+  report: Pick<MangroveReport, 'status' | 'responders'>
+): ReportStatus {
+  if (
+    report.status === 'open' ||
+    report.status === 'responding' ||
+    report.status === 'cleared'
+  ) {
+    return report.status;
+  }
+  if (Array.isArray(report.responders) && report.responders.length > 0) {
+    return 'responding';
+  }
+  return 'open';
+}
 
 export function buildGoogleMapsUrl(location: ReportLocation): string {
   if (
@@ -33,70 +62,6 @@ export function formatReportTimestamp(iso: string, language: Language): string {
     hour: '2-digit',
     minute: '2-digit',
   }).format(date);
-}
-
-export function parseStoredReports(raw: string | null): MangroveReport[] {
-  if (!raw) {
-    return [];
-  }
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-    return parsed.filter((item): item is MangroveReport => {
-      if (!item || typeof item !== 'object') return false;
-      const r = item as Record<string, unknown>;
-      return (
-        typeof r.id === 'string' &&
-        typeof r.issueType === 'string' &&
-        typeof r.photoDataUrl === 'string' &&
-        typeof r.createdAt === 'string' &&
-        typeof r.location === 'object' &&
-        r.location !== null &&
-        typeof r.assessment === 'object' &&
-        r.assessment !== null
-      );
-    });
-  } catch {
-    return [];
-  }
-}
-
-export function loadReportsFromStorage(
-  storage: Pick<Storage, 'getItem'> | undefined = typeof window !== 'undefined'
-    ? window.localStorage
-    : undefined
-): MangroveReport[] {
-  if (!storage) {
-    return [];
-  }
-  return parseStoredReports(storage.getItem(REPORTS_STORAGE_KEY));
-}
-
-export function saveReportToStorage(
-  report: MangroveReport,
-  storage: Pick<Storage, 'getItem' | 'setItem'> | undefined = typeof window !== 'undefined'
-    ? window.localStorage
-    : undefined
-): MangroveReport[] {
-  const existing = loadReportsFromStorage(storage);
-  const next = [report, ...existing].slice(0, 50);
-  if (storage) {
-    try {
-      storage.setItem(REPORTS_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // If storage quota is tight with large photos, trim older items and retry once.
-      const trimmed = next.slice(0, 12);
-      try {
-        storage.setItem(REPORTS_STORAGE_KEY, JSON.stringify(trimmed));
-        return trimmed;
-      } catch {
-        return next;
-      }
-    }
-  }
-  return next;
 }
 
 export type ReportValidationError = 'missing_photo' | 'missing_location';

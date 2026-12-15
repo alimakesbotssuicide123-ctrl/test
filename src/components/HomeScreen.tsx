@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Camera, ClipboardList, Sprout } from 'lucide-react';
+import {
+  Activity,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Camera,
+  ClipboardList,
+  Info,
+  Sprout,
+} from 'lucide-react';
 import type { Language, ScreenId } from '../types/report.ts';
 import type { Translations } from '../lib/i18n.ts';
 
@@ -7,6 +16,7 @@ interface HomeScreenProps {
   language: Language;
   t: Translations;
   reportCount: number;
+  zoneCount: number;
   onStartReport: () => void;
   onNavigate: (screen: ScreenId) => void;
 }
@@ -17,6 +27,7 @@ export function HomeScreen({
   language,
   t,
   reportCount,
+  zoneCount,
   onStartReport,
   onNavigate,
 }: HomeScreenProps) {
@@ -46,7 +57,7 @@ export function HomeScreen({
               </p>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={onStartReport}
@@ -55,6 +66,15 @@ export function HomeScreen({
                 <Camera className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>{t.home.ctaReport}</span>
                 <DirectionArrow className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('priority')}
+                className="w-full sm:w-auto inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl border border-teal-900/20 bg-white px-5 py-3.5 text-base font-semibold text-teal-950 hover:bg-teal-50/60 active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+              >
+                <Activity className="h-5 w-5 text-teal-700 shrink-0" aria-hidden="true" />
+                <span>{t.home.ctaPriority}</span>
               </button>
             </div>
           </div>
@@ -78,47 +98,89 @@ export function HomeScreen({
         </div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('priority')}
+          className="flex min-h-[76px] items-center justify-between gap-3 rounded-2xl bg-white border border-teal-950/10 p-4 text-start hover:border-teal-700/40 hover:bg-teal-50/40 active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+              <Activity className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-teal-950">
+                {t.home.ctaPriority}
+              </div>
+              <div className="text-xs text-teal-900/65 tabular-nums">
+                {t.home.prioritySubtitle(zoneCount)}
+              </div>
+            </div>
+          </div>
+          <DirectionArrow className="h-4 w-4 text-teal-700/70 shrink-0" aria-hidden="true" />
+        </button>
+
         <button
           type="button"
           onClick={() => onNavigate('reports')}
-          className="flex min-h-[76px] items-center justify-between gap-4 rounded-2xl bg-white border border-teal-950/10 p-5 text-start hover:border-teal-700/40 hover:bg-teal-50/40 active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="flex min-h-[76px] items-center justify-between gap-3 rounded-2xl bg-white border border-teal-950/10 p-4 text-start hover:border-teal-700/40 hover:bg-teal-50/40 active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
-          <div className="flex items-center gap-4 min-w-0">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
-              <ClipboardList className="h-6 w-6" aria-hidden="true" />
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+              <ClipboardList className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <div className="text-base font-semibold text-teal-950">
+              <div className="text-sm font-semibold text-teal-950">
                 {t.home.ctaViewReports}
               </div>
-              <div className="text-sm text-teal-900/65 tabular-nums">
+              <div className="text-xs text-teal-900/65 tabular-nums">
                 {t.home.reportsCountLabel(reportCount)}
               </div>
             </div>
           </div>
-          <DirectionArrow className="h-5 w-5 text-teal-700/70 shrink-0" aria-hidden="true" />
+          <DirectionArrow className="h-4 w-4 text-teal-700/70 shrink-0" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('tips')}
-          className="flex min-h-[76px] items-center justify-between gap-4 rounded-2xl bg-white border border-teal-950/10 p-5 text-start hover:border-teal-700/40 hover:bg-teal-50/40 active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="flex min-h-[76px] items-center justify-between gap-3 rounded-2xl bg-white border border-teal-950/10 p-4 text-start hover:border-teal-700/40 hover:bg-teal-50/40 active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
-          <div className="flex items-center gap-4 min-w-0">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
-              <BookOpen className="h-6 w-6" aria-hidden="true" />
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+              <BookOpen className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <div className="text-base font-semibold text-teal-950">
+              <div className="text-sm font-semibold text-teal-950">
                 {t.home.ctaTips}
               </div>
-              <div className="text-sm text-teal-900/65">
+              <div className="text-xs text-teal-900/65 line-clamp-2">
                 {t.tips.subtitle}
               </div>
             </div>
           </div>
-          <DirectionArrow className="h-5 w-5 text-teal-700/70 shrink-0" aria-hidden="true" />
+          <DirectionArrow className="h-4 w-4 text-teal-700/70 shrink-0" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('about')}
+          className="flex min-h-[76px] items-center justify-between gap-3 rounded-2xl bg-white border border-teal-950/10 p-4 text-start hover:border-teal-700/40 hover:bg-teal-50/40 active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+              <Info className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-teal-950">
+                {t.home.ctaAbout}
+              </div>
+              <div className="text-xs text-teal-900/65 line-clamp-2">
+                {t.home.aboutSubtitle}
+              </div>
+            </div>
+          </div>
+          <DirectionArrow className="h-4 w-4 text-teal-700/70 shrink-0" aria-hidden="true" />
         </button>
       </section>
     </div>

@@ -9,6 +9,39 @@ export type IssueType =
 
 export type Severity = 'low' | 'medium' | 'high';
 
+export type VerificationStatus = 'unverified' | 'verified' | 'false_alarm';
+
+export type ReportStatus = 'open' | 'responding' | 'cleared';
+
+export type UserRole = 'staff' | 'admin';
+
+export interface ReportResponder {
+  staffId: string;
+  staffName: string;
+  joinedAt: string;
+}
+
+export interface PublicUser {
+  id: string;
+  username: string;
+  displayName: string;
+  role: UserRole;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface StoredUser extends PublicUser {
+  passwordHash: string;
+  salt: string;
+}
+
+export type ZoneRiskFactorKey =
+  | 'ndviTrend'
+  | 'sameMonthAnomaly'
+  | 'moistureRedEdge'
+  | 'developmentProximity'
+  | 'communityReports';
+
 export interface AiAssessment {
   issue: string;
   severity: Severity;
@@ -28,9 +61,66 @@ export interface MangroveReport {
   photoDataUrl: string;
   note: string;
   location: ReportLocation;
+  zoneId?: string | null;
+  verificationStatus?: VerificationStatus;
+  status?: ReportStatus;
+  responders?: ReportResponder[];
+  clearedBy?: string | null;
+  clearedAt?: string | null;
+  clearNote?: string | null;
+  isSample?: boolean;
   createdAt: string;
   assessment: AiAssessment;
   usedFallback: boolean;
 }
 
-export type ScreenId = 'home' | 'report' | 'result' | 'reports' | 'tips';
+export interface ZoneMonthlyPoint {
+  date: string;
+  ndvi: number;
+  ndmi: number;
+  redEdge: number;
+}
+
+export interface MangroveZone {
+  id: string;
+  name: string;
+  nameAr: string;
+  lat: number;
+  lng: number;
+  developmentProximityScore: number;
+  monthlySeries: ZoneMonthlyPoint[];
+}
+
+export interface ZoneRiskBreakdown {
+  zoneId: string;
+  totalScore: number;
+  riskTier: Severity;
+  ndviTrendScore: number;
+  anomalyScore: number;
+  moistureRedEdgeScore: number;
+  developmentScore: number;
+  communityScore: number;
+  ndviTrendDelta: number;
+  sameMonthAnomalyDelta: number;
+  ndmiDelta: number;
+  redEdgeDelta: number;
+  linkedReports90dCount: number;
+  linkedReports90dRawCount: number;
+  latestDate: string;
+  baselineDate: string | null;
+  latestNdvi: number;
+  latestNdmi: number;
+  latestRedEdge: number;
+}
+
+export type ScreenId =
+  | 'home'
+  | 'priority'
+  | 'zone-detail'
+  | 'report'
+  | 'result'
+  | 'reports'
+  | 'tips'
+  | 'about'
+  | 'staff-login'
+  | 'admin';

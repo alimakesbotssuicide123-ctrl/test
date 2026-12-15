@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildGoogleMapsUrl,
-  parseStoredReports,
-  saveReportToStorage,
+  resolveReportStatus,
+  resolveVerificationStatus,
   validateReportInput,
 } from './reportUtils.ts';
-import type { MangroveReport } from '../types/report.ts';
+import { buildSampleReports } from './sampleReports.ts';
 
 test('buildGoogleMapsUrl prefers coordinates when present', () => {
   const url = buildGoogleMapsUrl({
@@ -50,36 +50,28 @@ test('validateReportInput requires photo and either coordinates or manual locati
   );
 });
 
-test('saveReportToStorage persists and parseStoredReports restores valid reports', () => {
-  const store = new Map<string, string>();
-  const mockStorage = {
-    getItem: (k: string) => store.get(k) ?? null,
-    setItem: (k: string, v: string) => {
-      store.set(k, v);
-    },
-  };
+test('resolveVerificationStatus and resolveReportStatus default cleanly', () => {
+  assert.equal(resolveVerificationStatus({}), 'unverified');
+  assert.equal(resolveVerificationStatus({ verificationStatus: 'verified' }), 'verified');
+  assert.equal(resolveVerificationStatus({ verificationStatus: 'false_alarm' }), 'false_alarm');
 
-  const report: MangroveReport = {
-    id: 'r1',
-    issueType: 'litter',
-    photoDataUrl: 'data:image/jpeg;base64,xyz',
-    note: 'Bags near boardwalk',
-    location: { label: 'Mirfa Lagoon' },
-    createdAt: '2026-12-15T10:00:00.000Z',
-    assessment: {
-      issue: 'Coastal Litter',
-      severity: 'medium',
-      summary: 'Plastic waste near boardwalk.',
-      suggestedAction: 'Notify cleanup crew.',
-    },
-    usedFallback: false,
-  };
+  assert.equal(resolveReportStatus({}), 'open');
+  assert.equal(
+    resolveReportStatus({
+      responders: [{ staffId: 's1', staffName: 'Ali', joinedAt: '2026-12-15T00:00:00Z' }],
+    }),
+    'responding'
+  );
+  assert.equal(resolveReportStatus({ status: 'cleared' }), 'cleared');
+});
 
-  const saved = saveReportToStorage(report, mockStorage);
-  assert.equal(saved.length, 1);
-
-  const restored = parseStoredReports(mockStorage.getItem('mangrove_watch_reports_v1'));
-  assert.equal(restored.length, 1);
-  assert.equal(restored[0].id, 'r1');
-  assert.equal(restored[0].assessment.severity, 'medium');
+test('buildSampleReports generates 5 tagged open sample reports across 5 zones', () => {
+  const samples = buildSampleReports('en');
+  assert.equal(samples.length, 5);
+  assert.equal(new Set(samples.map((s) => s.zoneId)).size, 5);
+  for (const sample of samples) {
+    assert.equal(sample.isSample, true);
+    assert.equal(sample.status, 'open');
+    assert.deepEqual(sample.responders, []);
+  }
 });
